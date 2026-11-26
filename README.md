@@ -7,7 +7,11 @@
 - שומרת צילומים ב-Room, ומחשבת הפרשים בין דגימות. המערכת מאפסת את הנתונים בכל טעינה, והאפליקציה מזהה איפוס וממשיכה לסכום.
 - הדוח מציג דירוג לפי צריכה, אחוז מהסך, ופירוט יומי לכל אפליקציה.
 
-## הרשאה חד-פעמית (ADB)
+## הרשאה חד-פעמית
+
+**אפשרות א׳ – בלי מחשב, עם [Shizuku](https://shizuku.rikka.app/):** מתקינים ומפעילים את Shizuku, פותחים את האפליקציה ולוחצים "אשר והענק הרשאות". אחרי ההענקה האיסוף ממשיך גם כש-Shizuku לא פעיל.
+
+**אפשרות ב׳ – עם מחשב (ADB):**
 ```
 adb shell pm grant com.menipdf.batteryscan android.permission.DUMP
 adb shell pm grant com.menipdf.batteryscan android.permission.BATTERY_STATS

@@ -54,6 +54,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.menipdf.batteryscan.core.AppUsage
 import com.menipdf.batteryscan.core.Report
+import com.menipdf.batteryscan.core.ShizukuHelper
+import com.menipdf.batteryscan.core.ShizukuState
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -99,6 +101,8 @@ fun SetupScreen(st: UiState, vm: MainViewModel) {
                     "הרשאות מיוחדות דרך ADB. עושים את זה פעם אחת בלבד.",
             )
         }
+        item { ShizukuCard(st, vm) }
+        item { Text("אפשרות ב׳ – עם מחשב (ADB):", style = MaterialTheme.typography.titleMedium) }
         item {
             Text(
                 "1. הפעל אפשרויות מפתח: הגדרות ← אודות הטלפון ← לחץ 7 פעמים על \"מספר build\".\n" +
@@ -138,6 +142,41 @@ fun SetupScreen(st: UiState, vm: MainViewModel) {
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShizukuCard(st: UiState, vm: MainViewModel) {
+    val ctx = LocalContext.current
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("אפשרות א׳ – בלי מחשב, עם Shizuku", style = MaterialTheme.typography.titleMedium)
+            when (st.shizuku) {
+                ShizukuState.NOT_INSTALLED -> {
+                    Text("Shizuku לא מותקן. התקן אותו, הפעל אותו (ניפוי באגים אלחוטי מתוך האפליקציה שלו) וחזור לכאן.")
+                    Button(onClick = {
+                        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/download/")))
+                    }) { Text("הורד את Shizuku") }
+                }
+                ShizukuState.NOT_RUNNING -> {
+                    Text("Shizuku מותקן אבל לא פועל. פתח אותו, הפעל אותו וחזור לכאן.")
+                    Button(onClick = {
+                        ctx.packageManager.getLaunchIntentForPackage(ShizukuHelper.PKG)?.let { ctx.startActivity(it) }
+                    }) { Text("פתח את Shizuku") }
+                }
+                ShizukuState.NEEDS_PERMISSION -> {
+                    Text("Shizuku פעיל. לחץ כדי לאשר לאפליקציה גישה – ההרשאות יוענקו אוטומטית.")
+                    Button(onClick = { vm.shizukuAction() }, enabled = !st.busy) { Text("אשר והענק הרשאות") }
+                }
+                ShizukuState.READY -> {
+                    Text("Shizuku פעיל ומאושר. לחץ כדי להעניק את ההרשאות.")
+                    Button(onClick = { vm.shizukuAction() }, enabled = !st.busy) { Text("הענק הרשאות עכשיו") }
+                }
+            }
+            if (st.shizukuLog.isNotBlank()) {
+                Text(st.shizukuLog, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
             }
         }
     }
